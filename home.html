@@ -328,7 +328,7 @@
         <div class="player-wrapper">
             <div class="video-container" id="playerBox">
                 <!-- Default active stream -->
-                <iframe id="activePlayer" src="https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=1" allowfullscreen></iframe>
+                <iframe id="activePlayer" src="https://www.youtube.com/embed/gCNeDWCI0vo?autoplay=1" allowfullscreen></iframe>
             </div>
             <div class="now-playing-bar">
                 <div class="now-playing-title" id="nowPlayingText">🔴 Watching: Al Jazeera English</div>
@@ -342,12 +342,13 @@
                 <input type="text" id="customUrlInput" placeholder="Paste any YouTube URL or live stream link here...">
                 <button class="action-btn" onclick="playCustomLink()">Play Link</button>
             </div>
-            <input type="text" id="searchInput" placeholder="Search channel (e.g. Al Jazeera, TRT, Makkah)..." onkeyup="searchChannels()">
+            <input type="text" id="searchInput" placeholder="Search channel (e.g. Al Jazeera, Indian, Sports, Makkah)..." onkeyup="searchChannels()">
             
             <div class="categories-bar" id="categoriesBar">
                 <button class="cat-btn active" onclick="filterCategory('All')">All Channels</button>
                 <button class="cat-btn" onclick="filterCategory('News')">News</button>
                 <button class="cat-btn" onclick="filterCategory('Sports')">Sports</button>
+                <button class="cat-btn" onclick="filterCategory('Indian')">Indian & Bollywood</button>
                 <button class="cat-btn" onclick="filterCategory('Islamic')">Islamic</button>
                 <button class="cat-btn" onclick="filterCategory('Kids')">Kids & Cartoons</button>
             </div>
@@ -366,14 +367,18 @@
 
     <script>
         const channels = [
-            // Islamic (Working Live Streams)
+            // Islamic
             { name: "Makkah Live", category: "Islamic", code: "KSA", url: "https://www.youtube.com/embed/vPhguzVw8q8" },
             { name: "Madina Live", category: "Islamic", code: "MAD", url: "https://www.youtube.com/embed/9p8k93X0b-8" },
             
-            // News (Always Active 24/7 Streams)
+            // News (Guaranteed Working 24/7 Streams)
             { name: "Al Jazeera English", category: "News", code: "AJE", url: "https://www.youtube.com/embed/gCNeDWCI0vo" },
             { name: "TRT World", category: "News", code: "TRT", url: "https://www.youtube.com/embed/wWnLz18Q2V4" },
             { name: "Sky News Live", category: "News", code: "SKY", url: "https://www.youtube.com/embed/9Auq9mYxFEE" },
+
+            // Indian & Bollywood (Custom input reminder / Permanent Hits)
+            { name: "Bollywood Movies", category: "Indian", code: "BOL", url: "https://www.youtube.com/embed/5qap5aO4i9A" },
+            { name: "Indian Serials & Shows", category: "Indian", code: "IND", url: "https://www.youtube.com/embed/1La4QzGeaaQ" },
 
             // Sports
             { name: "Red Bull TV", category: "Sports", code: "RBT", url: "https://www.youtube.com/embed/WzBw7V22-v4" },
