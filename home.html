@@ -1,400 +1,125 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RKD TV - Live Streaming App</title>
-    <!-- HLS.js for playing .m3u8 live streams -->
+    <title>RKD TV - Live Streaming</title>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <style>
-        :root {
-            --bg-dark: #0b0e14;
-            --card-bg: #151b26;
-            --accent: #e50914;
-            --accent-hover: #ff1e29;
-            --gold: #f5c518;
-            --text-main: #ffffff;
-            --text-muted: #9ca3af;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            padding-bottom: 40px;
-        }
-
-        /* Header */
-        header {
-            background: linear-gradient(90deg, #000000 0%, #1a0505 50%, #000000 100%);
-            padding: 15px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid var(--accent);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .logo-badge {
-            background: var(--accent);
-            color: white;
-            font-weight: 900;
-            font-size: 20px;
-            padding: 5px 10px;
-            border-radius: 6px;
-            letter-spacing: 1px;
-            box-shadow: 0 0 12px rgba(229, 9, 20, 0.6);
-        }
-
-        .brand-title {
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: 1.5px;
-        }
-
-        .brand-title span {
-            color: var(--gold);
-        }
-
-        .live-indicator {
-            background: rgba(229, 9, 20, 0.2);
-            border: 1px solid var(--accent);
-            color: #ff4d4d;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .dot {
-            width: 8px;
-            height: 8px;
-            background: #ff1e29;
-            border-radius: 50%;
-            animation: pulse 1.2s infinite;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(0.9); opacity: 1; }
-            50% { transform: scale(1.3); opacity: 0.5; }
-            100% { transform: scale(0.9); opacity: 1; }
-        }
-
-        /* Video Player Section */
-        .player-container {
-            width: 100%;
-            max-width: 900px;
-            margin: 15px auto;
-            background: #000;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-            border: 1px solid #262f3f;
-        }
-
-        .video-wrapper {
-            position: relative;
-            width: 100%;
-            padding-top: 56.25%; /* 16:9 Aspect Ratio */
-            background: #000;
-        }
-
-        video, iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
-
-        .now-playing {
-            padding: 12px 16px;
-            background: var(--card-bg);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .now-playing h3 {
-            font-size: 16px;
-            color: var(--gold);
-        }
-
-        /* Custom URL Input */
-        .custom-stream {
-            max-width: 900px;
-            margin: 10px auto;
-            padding: 0 15px;
-            display: flex;
-            gap: 8px;
-        }
-
-        .custom-stream input {
-            flex: 1;
-            padding: 10px 14px;
-            border-radius: 8px;
-            border: 1px solid #2d3748;
-            background: var(--card-bg);
-            color: white;
-            font-size: 14px;
-        }
-
-        .custom-stream button {
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        /* Controls & Categories */
-        .controls {
-            max-width: 900px;
-            margin: 15px auto;
-            padding: 0 15px;
-        }
-
-        .search-box {
-            width: 100%;
-            padding: 12px 15px;
-            border-radius: 10px;
-            border: 1px solid #2d3748;
-            background: var(--card-bg);
-            color: white;
-            margin-bottom: 12px;
-            font-size: 15px;
-        }
-
-        .categories {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 8px;
-        }
-
-        .categories::-webkit-scrollbar {
-            height: 4px;
-        }
-
-        .cat-btn {
-            background: var(--card-bg);
-            color: var(--text-muted);
-            border: 1px solid #2d3748;
-            padding: 8px 16px;
-            border-radius: 20px;
-            cursor: pointer;
-            white-space: nowrap;
-            font-weight: 600;
-            transition: 0.2s;
-        }
-
-        .cat-btn.active, .cat-btn:hover {
-            background: var(--accent);
-            color: white;
-            border-color: var(--accent);
-        }
-
-        /* Channels Grid */
-        .channels-grid {
-            max-width: 900px;
-            margin: 10px auto;
-            padding: 0 15px;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 12px;
-        }
-
-        .channel-card {
-            background: var(--card-bg);
-            border: 1px solid #232c3d;
-            border-radius: 12px;
-            padding: 15px 10px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.25s ease;
-        }
-
-        .channel-card:hover, .channel-card.playing {
-            transform: translateY(-4px);
-            border-color: var(--gold);
-            box-shadow: 0 6px 18px rgba(245, 197, 24, 0.2);
-        }
-
-        .channel-icon {
-            width: 54px;
-            height: 54px;
-            margin: 0 auto 10px;
-            background: linear-gradient(135deg, #252f42, #111622);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 14px;
-            color: var(--gold);
-            border: 2px solid #334155;
-        }
-
-        .channel-name {
-            font-size: 14px;
-            font-weight: 700;
-            margin-bottom: 4px;
-        }
-
-        .channel-cat {
-            font-size: 11px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-        }
-
-        footer {
-            text-align: center;
-            margin-top: 30px;
-            color: var(--text-muted);
-            font-size: 13px;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: #0f172a; color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+        header { background: #1e293b; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+        .logo { font-size: 22px; font-weight: bold; color: #38bdf8; display: flex; align-items: center; gap: 8px; }
+        .main-container { display: flex; flex: 1; flex-direction: column; }
+        @media(min-width: 900px) { .main-container { flex-direction: row; } }
+        .player-section { flex: 2; background: #000; display: flex; flex-direction: column; justify-content: center; position: relative; }
+        .video-container { position: relative; width: 100%; padding-top: 56.25%; }
+        video, iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+        .player-info { padding: 15px 20px; background: #1e293b; border-top: 1px solid #334155; }
+        .player-info h2 { font-size: 18px; margin-bottom: 5px; }
+        .sidebar { flex: 1; background: #1e293b; border-left: 1px solid #334155; display: flex; flex-direction: column; max-height: calc(100vh - 65px); }
+        .controls-panel { padding: 15px; border-bottom: 1px solid #334155; background: #0f172a; }
+        .input-group { display: flex; gap: 8px; margin-bottom: 10px; }
+        input[type="text"] { flex: 1; padding: 10px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 14px; }
+        button { padding: 10px 16px; border-radius: 6px; border: none; background: #0284c7; color: #fff; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        button:hover { background: #0ea5e9; }
+        .categories { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 5px; }
+        .cat-btn { background: #334155; color: #cbd5e1; padding: 6px 12px; font-size: 13px; border-radius: 20px; white-space: nowrap; cursor: pointer; }
+        .cat-btn.active { background: #0284c7; color: #fff; }
+        .channels-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+        .channel-card { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #334155; border-radius: 8px; cursor: pointer; transition: background 0.2s; }
+        .channel-card:hover { background: #475569; }
+        .channel-card.active { border-left: 4px solid #38bdf8; background: #334155; }
+        .delete-btn { background: #ef4444; padding: 4px 8px; font-size: 11px; border-radius: 4px; }
+        .delete-btn:hover { background: #dc2626; }
     </style>
 </head>
 <body>
-
     <header>
-        <div class="brand">
-            <div class="logo-badge">RKD</div>
-            <div class="brand-title">RKD <span>TV</span></div>
-        </div>
-        <div class="live-indicator">
-            <div class="dot"></div> LIVE HD
-        </div>
+        <div class="logo">📺 RKD TV</div>
     </header>
-
-    <!-- Video Player -->
-    <div class="player-container">
-        <div class="video-wrapper" id="playerBox">
-            <video id="hlsPlayer" controls autoplay playsinline style="display:none;"></video>
-            <iframe id="ytPlayer" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    <div class="main-container">
+        <div class="player-section">
+            <div class="video-container">
+                <video id="nativeVideo" controls autoplay style="display:none;"></video>
+                <iframe id="youtubeFrame" allowfullscreen style="display:none;"></iframe>
+            </div>
+            <div class="player-info">
+                <h2 id="currentChannelTitle">Select a channel to play</h2>
+            </div>
         </div>
-        <div class="now-playing">
-            <h3 id="currentChannelTitle">Select a Channel to Watch</h3>
-            <span style="font-size: 12px; color: #9ca3af;">RKD Network Live Streaming</span>
-        </div>
-    </div>
-
-    <!-- Play Any Custom M3U8 or YouTube Link -->
-    <div class="custom-stream">
-        <input type="text" id="customUrlInput" placeholder="Paste any live stream or YouTube link here...">
-        <button onclick="playCustomUrl()">Play Link</button>
-    </div>
-
-    <!-- Search & Categories -->
-    <div class="controls">
-        <input type="text" class="search-box" id="searchInput" placeholder="Search Pakistani channels (Geo, ARY, Dunya, Sports)..." onkeyup="filterChannels()">
-        
-        <div class="categories">
-            <button class="cat-btn active" onclick="setCategory('All', this)">All Channels</button>
-            <button class="cat-btn" onclick="setCategory('News', this)">News</button>
-            <button class="cat-btn" onclick="setCategory('Sports', this)">Sports</button>
-            <button class="cat-btn" onclick="setCategory('Entertainment', this)">Entertainment</button>
-            <button class="cat-btn" onclick="setCategory('Islamic', this)">Islamic</button>
+        <div class="sidebar">
+            <div class="controls-panel">
+                <div class="input-group">
+                    <input type="text" id="customUrlInput" placeholder="Paste Live HLS or YouTube Link...">
+                    <button onclick="playCustomUrl()">Play & Save</button>
+                </div>
+                <div class="categories" id="categoryContainer">
+                    <button class="cat-btn active" onclick="setCategory('All', this)">All</button>
+                    <button class="cat-btn" onclick="setCategory('Saved', this)">Saved</button>
+                    <button class="cat-btn" onclick="setCategory('Live', this)">Live</button>
+                </div>
+            </div>
+            <div class="channels-list" id="channelsList"></div>
         </div>
     </div>
-
-    <!-- Channels Grid -->
-    <div class="channels-grid" id="channelsGrid"></div>
-
-    <footer>
-        © 2026 <strong>RKD TV</strong> • All Rights Reserved
-    </footer>
-
     <script>
-        // Updated List with Working Pakistani & International Live Channels
-        const channels = [
-            { name: "Geo News", cat: "News", badge: "GEO", type: "youtube", url: "https://www.youtube.com/embed/live_stream?channel=UC_vt34wimdCzdkvwVejwQ9g&autoplay=1" },
-            { name: "ARY News", cat: "News", badge: "ARY", type: "youtube", url: "https://www.youtube.com/embed/live_stream?channel=UCMmpLL2ucRHAXbNHiCPyIyg&autoplay=1" },
-            { name: "Samaa TV", cat: "News", badge: "SAMAA", type: "youtube", url: "https://www.youtube.com/embed/live_stream?channel=UC85Vq-0z92wU3XzZ6605d-Q&autoplay=1" },
-            { name: "Dunya News", cat: "News", badge: "DUNYA", type: "youtube", url: "https://www.youtube.com/embed/live_stream?channel=UC99p8q8s0082f80877a5s5g&autoplay=1" },
-            { name: "Hum News", cat: "News", badge: "HUM", type: "youtube", url: "https://www.youtube.com/embed/live_stream?channel=UC2nZ5tHw4wL5u6b0z86w42w&autoplay=1" },
-            { name: "PTV Sports", cat: "Sports", badge: "PTVS", type: "youtube", url: "https://www.youtube.com/embed/live_stream?channel=UC-j0J017x3z1f6LzPjD300w&autoplay=1" },
-            { name: "Makkah Live", cat: "Islamic", badge: "KSA", type: "youtube", url: "https://www.youtube.com/embed/live_stream?channel=UCos52azQNBgW63_9uDJoPDA&autoplay=1" },
-            { name: "Madina Live", cat: "Islamic", badge: "MAD", type: "youtube", url: "https://www.youtube.com/embed/live_stream?channel=UCROKYPXdKvB-A4023VuSTsg&autoplay=1" },
-            { name: "Al Jazeera", cat: "News", badge: "AJE", type: "hls", url: "https://live-hls-web-aje.getaj.net/AJE/index.m3u8" },
-            { name: "TRT World", cat: "News", badge: "TRT", type: "hls", url: "https://tv-trtworld.medya.trt.com.tr/master.m3u8" }
+        let channels = [
+            { name: "Sample Big Buck Bunny", cat: "Live", type: "hls", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
         ];
 
+        // Load saved links from localStorage
+        const savedLinks = JSON.parse(localStorage.getItem('rkd_saved_links') || '[]');
+        channels = channels.concat(savedLinks);
+
         let selectedCategory = 'All';
-        let hls = null;
+        const videoEl = document.getElementById('nativeVideo');
+        const iframeEl = document.getElementById('youtubeFrame');
+        const titleEl = document.getElementById('currentChannelTitle');
 
         function renderChannels(list) {
-            const grid = document.getElementById('channelsGrid');
-            grid.innerHTML = '';
-
-            list.forEach((ch) => {
+            const container = document.getElementById('channelsList');
+            container.innerHTML = '';
+            list.forEach((ch, index) => {
                 const card = document.createElement('div');
                 card.className = 'channel-card';
-                card.innerHTML = `
-                    <div class="channel-icon">${ch.badge}</div>
-                    <div class="channel-name">${ch.name}</div>
-                    <div class="channel-cat">${ch.cat}</div>
-                `;
+                card.innerHTML = `<span>${ch.name}</span>`;
+                if(ch.cat === 'Saved') {
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'delete-btn';
+                    delBtn.innerText = 'Delete';
+                    delBtn.onclick = (e) => { e.stopPropagation(); deleteSavedChannel(ch.url); };
+                    card.appendChild(delBtn);
+                }
                 card.onclick = () => playChannel(ch, card);
-                grid.appendChild(card);
+                container.appendChild(card);
             });
         }
 
         function playChannel(channel, cardElement) {
-            document.querySelectorAll('.channel-card').forEach(c => c.classList.remove('playing'));
-            if (cardElement) cardElement.classList.add('playing');
-
-            document.getElementById('currentChannelTitle').innerText = "🔴 Watching: " + channel.name;
-            const video = document.getElementById('hlsPlayer');
-            const iframe = document.getElementById('ytPlayer');
-
-            if (hls) {
-                hls.destroy();
-                hls = null;
-            }
+            document.querySelectorAll('.channel-card').forEach(c => c.classList.remove('active'));
+            if(cardElement) cardElement.classList.add('active');
+            titleEl.innerText = channel.name;
 
             if (channel.type === 'youtube') {
-                video.pause();
-                video.style.display = 'none';
-                iframe.style.display = 'block';
-                iframe.src = channel.url;
+                videoEl.style.display = 'none';
+                if(window.hls) window.hls.destroy();
+                iframeEl.style.display = 'block';
+                iframeEl.src = channel.url;
             } else {
-                iframe.src = '';
-                iframe.style.display = 'none';
-                video.style.display = 'block';
-
+                iframeEl.style.display = 'none';
+                iframeEl.src = '';
+                videoEl.style.display = 'block';
                 if (Hls.isSupported()) {
-                    hls = new Hls();
-                    hls.loadSource(channel.url);
-                    hls.attachMedia(video);
-                    hls.on(Hls.Events.MANIFEST_PARSED, function () {
-                        video.play();
-                    });
-                } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-                    video.src = channel.url;
-                    video.play();
+                    if (window.hls) window.hls.destroy();
+                    window.hls = new Hls();
+                    window.hls.loadSource(channel.url);
+                    window.hls.attachMedia(videoEl);
+                    window.hls.on(Hls.Events.MANIFEST_PARSED, () => videoEl.play());
+                } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+                    videoEl.src = channel.url;
+                    videoEl.play();
                 }
             }
         }
@@ -403,16 +128,36 @@
             const url = document.getElementById('customUrlInput').value.trim();
             if (!url) return alert("Please enter a valid stream URL!");
 
+            let newChannel;
             if (url.includes('youtube.com') || url.includes('youtu.be')) {
                 let embedUrl = url;
                 if (url.includes('watch?v=')) {
                     const id = url.split('watch?v=')[1].split('&')[0];
                     embedUrl = `https://www.youtube.com/embed/${id}?autoplay=1`;
                 }
-                playChannel({ name: "Custom YouTube Stream", type: "youtube", url: embedUrl }, null);
+                newChannel = { name: "Saved YouTube Stream", cat: "Saved", type: "youtube", url: embedUrl };
             } else {
-                playChannel({ name: "Custom Live Stream", type: "hls", url: url }, null);
+                newChannel = { name: "Saved Live Stream", cat: "Saved", type: "hls", url: url };
             }
+
+            channels.push(newChannel);
+            
+            // Save to localStorage
+            const currentSaved = JSON.parse(localStorage.getItem('rkd_saved_links') || '[]');
+            currentSaved.push(newChannel);
+            localStorage.setItem('rkd_saved_links', JSON.stringify(currentSaved));
+
+            filterChannels();
+            playChannel(newChannel, document.querySelector('.channels-list:last-child'));
+            document.getElementById('customUrlInput').value = '';
+        }
+
+        function deleteSavedChannel(url) {
+            channels = channels.filter(c => c.url !== url);
+            let currentSaved = JSON.parse(localStorage.getItem('rkd_saved_links') || '[]');
+            currentSaved = currentSaved.filter(c => c.url !== url);
+            localStorage.setItem('rkd_saved_links', JSON.stringify(currentSaved));
+            filterChannels();
         }
 
         function setCategory(cat, btn) {
@@ -423,18 +168,15 @@
         }
 
         function filterChannels() {
-            const query = document.getElementById('searchInput').value.toLowerCase();
             const filtered = channels.filter(ch => {
-                const matchesCat = selectedCategory === 'All' || ch.cat === selectedCategory;
-                const matchesSearch = ch.name.toLowerCase().includes(query);
-                return matchesCat && matchesSearch;
+                if (selectedCategory === 'All') return true;
+                return ch.cat === selectedCategory;
             });
             renderChannels(filtered);
         }
 
-        // Initialize App
-        renderChannels(channels);
-        playChannel(channels[0], document.querySelector('.channel-card'));
+        filterChannels();
+        if(channels.length > 0) playChannel(channels[0], document.querySelector('.channel-card'));
     </script>
 </body>
 </html>
