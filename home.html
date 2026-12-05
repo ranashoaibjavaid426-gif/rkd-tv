@@ -331,7 +331,7 @@
                 <iframe id="activePlayer" src="https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=1" allowfullscreen></iframe>
             </div>
             <div class="now-playing-bar">
-                <div class="now-playing-title" id="nowPlayingText">🔴 Watching: TRT World</div>
+                <div class="now-playing-title" id="nowPlayingText">🔴 Watching: Al Jazeera English</div>
                 <div class="powered-by">Powered by RKD Network</div>
             </div>
         </div>
@@ -339,19 +339,15 @@
         <!-- Controls -->
         <div class="controls-section">
             <div class="input-group">
-                <input type="text" id="customUrlInput" placeholder="Paste any .m3u8 stream link or YouTube URL here...">
+                <input type="text" id="customUrlInput" placeholder="Paste any YouTube URL or live stream link here...">
                 <button class="action-btn" onclick="playCustomLink()">Play Link</button>
             </div>
-            <input type="text" id="searchInput" placeholder="Search channel (e.g. Geo, Movies, Indian, Sports)..." onkeyup="searchChannels()">
+            <input type="text" id="searchInput" placeholder="Search channel (e.g. Al Jazeera, TRT, Makkah)..." onkeyup="searchChannels()">
             
             <div class="categories-bar" id="categoriesBar">
                 <button class="cat-btn active" onclick="filterCategory('All')">All Channels</button>
                 <button class="cat-btn" onclick="filterCategory('News')">News</button>
                 <button class="cat-btn" onclick="filterCategory('Sports')">Sports</button>
-                <button class="cat-btn" onclick="filterCategory('Entertainment')">Entertainment</button>
-                <button class="cat-btn" onclick="filterCategory('Movies')">Movies</button>
-                <button class="cat-btn" onclick="filterCategory('Dramas')">Dramas</button>
-                <button class="cat-btn" onclick="filterCategory('Indian')">Indian & Bollywood</button>
                 <button class="cat-btn" onclick="filterCategory('Islamic')">Islamic</button>
                 <button class="cat-btn" onclick="filterCategory('Kids')">Kids & Cartoons</button>
             </div>
@@ -370,41 +366,19 @@
 
     <script>
         const channels = [
-            // Islamic
-            { name: "Makkah Live", category: "Islamic", code: "KSA", url: "https://www.youtube.com/embed/1kH3HhXJ0p0" },
-            { name: "Madina Live", category: "Islamic", code: "MAD", url: "https://www.youtube.com/embed/NnL7l0v34b4" },
+            // Islamic (Working Live Streams)
+            { name: "Makkah Live", category: "Islamic", code: "KSA", url: "https://www.youtube.com/embed/vPhguzVw8q8" },
+            { name: "Madina Live", category: "Islamic", code: "MAD", url: "https://www.youtube.com/embed/9p8k93X0b-8" },
             
-            // Indian Movies & Bollywood
-            { name: "Bollywood Movies 24/7", category: "Indian", code: "BOL", url: "https://www.youtube.com/embed/86CYq3z13b8" },
-            { name: "Classic Indian Cinema", category: "Indian", code: "IND", url: "https://www.youtube.com/embed/5qap5aO4i9A" },
-            { name: "Desi Blockbusters", category: "Indian", code: "DBB", url: "https://www.youtube.com/embed/1La4QzGeaaQ" },
-
-            // Indian Dramas & Serials
-            { name: "Sony SET Dramas", category: "Indian", code: "SET", url: "https://www.youtube.com/embed/q604v_q2w70" },
-            { name: "Star Plus Serials", category: "Indian", code: "STR", url: "https://www.youtube.com/embed/6E5m_iF126g" },
-            { name: "Colors TV Shows", category: "Indian", code: "CLR", url: "https://www.youtube.com/embed/0B9H6wW8wZA" },
-
-            // Movies (General)
-            { name: "24/7 Action Movies", category: "Movies", code: "ACT", url: "https://www.youtube.com/embed/86CYq3z13b8" },
-            { name: "Blockbuster Hits", category: "Movies", code: "MOV", url: "https://www.youtube.com/embed/1La4QzGeaaQ" },
-
-            // Dramas (Pakistani / General)
-            { name: "Hum TV Dramas", category: "Dramas", code: "HUM", url: "https://www.youtube.com/embed/q604v_q2w70" },
-            { name: "ARY Digital Drama", category: "Dramas", code: "ARY", url: "https://www.youtube.com/embed/6E5m_iF126g" },
-            { name: "Har Pal Geo", category: "Dramas", code: "GEO", url: "https://www.youtube.com/embed/0B9H6wW8wZA" },
-
-            // News
+            // News (Always Active 24/7 Streams)
             { name: "Al Jazeera English", category: "News", code: "AJE", url: "https://www.youtube.com/embed/gCNeDWCI0vo" },
-            { name: "TRT World", category: "News", code: "TRT", url: "https://www.youtube.com/embed/gB8p5g4l11A" },
-            { name: "Sky News", category: "News", code: "SKY", url: "https://www.youtube.com/embed/9Auq9mYxFEE" },
-            { name: "ARY News", category: "News", code: "ARYN", url: "https://www.youtube.com/embed/1La4QzGeaaQ" },
-            { name: "Geo News", category: "News", code: "GEON", url: "https://www.youtube.com/embed/0B9H6wW8wZA" },
+            { name: "TRT World", category: "News", code: "TRT", url: "https://www.youtube.com/embed/wWnLz18Q2V4" },
+            { name: "Sky News Live", category: "News", code: "SKY", url: "https://www.youtube.com/embed/9Auq9mYxFEE" },
 
             // Sports
             { name: "Red Bull TV", category: "Sports", code: "RBT", url: "https://www.youtube.com/embed/WzBw7V22-v4" },
-            { name: "FIFA+ Live", category: "Sports", code: "FIFA", url: "https://www.youtube.com/embed/5qap5aO4i9A" },
 
-            // Kids
+            // Kids & Cartoons
             { name: "Kids Cartoons 24/7", category: "Kids", code: "KID", url: "https://www.youtube.com/embed/7X869o2vjYc" }
         ];
 
