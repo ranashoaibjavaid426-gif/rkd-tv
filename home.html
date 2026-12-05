@@ -1,182 +1,70 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RKD TV - Live Streaming</title>
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <title>RKD TV - Live Streaming App</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background-color: #0f172a; color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
-        header { background: #1e293b; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
-        .logo { font-size: 22px; font-weight: bold; color: #38bdf8; display: flex; align-items: center; gap: 8px; }
-        .main-container { display: flex; flex: 1; flex-direction: column; }
-        @media(min-width: 900px) { .main-container { flex-direction: row; } }
-        .player-section { flex: 2; background: #000; display: flex; flex-direction: column; justify-content: center; position: relative; }
-        .video-container { position: relative; width: 100%; padding-top: 56.25%; }
-        video, iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
-        .player-info { padding: 15px 20px; background: #1e293b; border-top: 1px solid #334155; }
-        .player-info h2 { font-size: 18px; margin-bottom: 5px; }
-        .sidebar { flex: 1; background: #1e293b; border-left: 1px solid #334155; display: flex; flex-direction: column; max-height: calc(100vh - 65px); }
-        .controls-panel { padding: 15px; border-bottom: 1px solid #334155; background: #0f172a; }
-        .input-group { display: flex; gap: 8px; margin-bottom: 10px; }
-        input[type="text"] { flex: 1; padding: 10px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 14px; }
-        button { padding: 10px 16px; border-radius: 6px; border: none; background: #0284c7; color: #fff; font-weight: bold; cursor: pointer; transition: background 0.2s; }
-        button:hover { background: #0ea5e9; }
-        .categories { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 5px; }
-        .cat-btn { background: #334155; color: #cbd5e1; padding: 6px 12px; font-size: 13px; border-radius: 20px; white-space: nowrap; cursor: pointer; }
-        .cat-btn.active { background: #0284c7; color: #fff; }
-        .channels-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-        .channel-card { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #334155; border-radius: 8px; cursor: pointer; transition: background 0.2s; }
-        .channel-card:hover { background: #475569; }
-        .channel-card.active { border-left: 4px solid #38bdf8; background: #334155; }
-        .delete-btn { background: #ef4444; padding: 4px 8px; font-size: 11px; border-radius: 4px; }
-        .delete-btn:hover { background: #dc2626; }
+        body { background-color: #0f0f0f; color: #fff; font-family: Arial, sans-serif; margin: 0; padding: 20px; text-align: center; }
+        .player-container { max-width: 800px; margin: 20px auto; background: #222; padding: 10px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        iframe { width: 100%; height: 450px; border: none; border-radius: 4px; }
+        .controls { margin: 20px 0; }
+        input[type="text"] { width: 60%; max-width: 400px; padding: 12px; border-radius: 6px; border: 1px solid #444; background: #1a1a1a; color: #fff; font-size: 16px; outline: none; }
+        button { padding: 12px 20px; background: #e50914; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 16px; margin-left: 5px; }
+        button:hover { background: #b20710; }
+        .channels { margin-top: 20px; }
+        .channel-btn { display: inline-block; margin: 6px; padding: 10px 18px; background: #222; color: #fff; border: 1px solid #444; border-radius: 20px; cursor: pointer; transition: 0.2s; }
+        .channel-btn:hover { background: #e50914; border-color: #e50914; }
     </style>
 </head>
 <body>
-    <header>
-        <div class="logo">📺 RKD TV</div>
-    </header>
-    <div class="main-container">
-        <div class="player-section">
-            <div class="video-container">
-                <video id="nativeVideo" controls autoplay style="display:none;"></video>
-                <iframe id="youtubeFrame" allowfullscreen style="display:none;"></iframe>
-            </div>
-            <div class="player-info">
-                <h2 id="currentChannelTitle">Select a channel to play</h2>
-            </div>
-        </div>
-        <div class="sidebar">
-            <div class="controls-panel">
-                <div class="input-group">
-                    <input type="text" id="customUrlInput" placeholder="Paste Live HLS or YouTube Link...">
-                    <button onclick="playCustomUrl()">Play & Save</button>
-                </div>
-                <div class="categories" id="categoryContainer">
-                    <button class="cat-btn active" onclick="setCategory('All', this)">All</button>
-                    <button class="cat-btn" onclick="setCategory('Saved', this)">Saved</button>
-                    <button class="cat-btn" onclick="setCategory('Live', this)">Live</button>
-                </div>
-            </div>
-            <div class="channels-list" id="channelsList"></div>
-        </div>
+
+    <h1>RKD <span style="color:red;">TV</span> <span style="font-size:14px; background:#e50914; padding:2px 8px; border-radius:4px;">LIVE HD</span></h1>
+    
+    <div class="player-container">
+        <!-- ویڈیو پلیئر -->
+        <iframe id="videoPlayer" src="https://www.youtube.com/embed/5YcZ3Apw_Qs" allowfullscreen></iframe>
     </div>
+
+    <div class="controls">
+        <!-- ان پٹ باکس اب بالکل خالی اور صاف رہے گا -->
+        <input type="text" id="urlInput" placeholder="Paste YouTube Link or Video ID here...">
+        <button onclick="playCustomLink()">Play Link</button>
+    </div>
+
+    <div class="channels">
+        <h3>Popular Channels</h3>
+        <button class="channel-btn" onclick="changeChannel('5YcZ3Apw_Qs')">Makkah Live</button>
+        <button class="channel-btn" onclick="changeChannel('jfKfPfyJRdk')">Lofi Girl</button>
+        <button class="channel-btn" onclick="changeChannel('5qap5aO4i9A')">Lofi Hip Hop</button>
+    </div>
+
     <script>
-        let channels = [
-            { name: "Sample Big Buck Bunny", cat: "Live", type: "hls", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
-        ];
-
-        // Load saved links from localStorage
-        const savedLinks = JSON.parse(localStorage.getItem('rkd_saved_links') || '[]');
-        channels = channels.concat(savedLinks);
-
-        let selectedCategory = 'All';
-        const videoEl = document.getElementById('nativeVideo');
-        const iframeEl = document.getElementById('youtubeFrame');
-        const titleEl = document.getElementById('currentChannelTitle');
-
-        function renderChannels(list) {
-            const container = document.getElementById('channelsList');
-            container.innerHTML = '';
-            list.forEach((ch, index) => {
-                const card = document.createElement('div');
-                card.className = 'channel-card';
-                card.innerHTML = `<span>${ch.name}</span>`;
-                if(ch.cat === 'Saved') {
-                    const delBtn = document.createElement('button');
-                    delBtn.className = 'delete-btn';
-                    delBtn.innerText = 'Delete';
-                    delBtn.onclick = (e) => { e.stopPropagation(); deleteSavedChannel(ch.url); };
-                    card.appendChild(delBtn);
-                }
-                card.onclick = () => playChannel(ch, card);
-                container.appendChild(card);
-            });
+        function changeChannel(videoId) {
+            document.getElementById("videoPlayer").src = "https://www.youtube.com/embed/" + videoId + "?autoplay=1";
+            document.getElementById("urlInput").value = "";
         }
 
-        function playChannel(channel, cardElement) {
-            document.querySelectorAll('.channel-card').forEach(c => c.classList.remove('active'));
-            if(cardElement) cardElement.classList.add('active');
-            titleEl.innerText = channel.name;
+        function playCustomLink() {
+            let inputVal = document.getElementById("urlInput").value.trim();
+            let videoId = inputVal;
 
-            if (channel.type === 'youtube') {
-                videoEl.style.display = 'none';
-                if(window.hls) window.hls.destroy();
-                iframeEl.style.display = 'block';
-                iframeEl.src = channel.url;
-            } else {
-                iframeEl.style.display = 'none';
-                iframeEl.src = '';
-                videoEl.style.display = 'block';
-                if (Hls.isSupported()) {
-                    if (window.hls) window.hls.destroy();
-                    window.hls = new Hls();
-                    window.hls.loadSource(channel.url);
-                    window.hls.attachMedia(videoEl);
-                    window.hls.on(Hls.Events.MANIFEST_PARSED, () => videoEl.play());
-                } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
-                    videoEl.src = channel.url;
-                    videoEl.play();
-                }
-            }
-        }
-
-        function playCustomUrl() {
-            const url = document.getElementById('customUrlInput').value.trim();
-            if (!url) return alert("Please enter a valid stream URL!");
-
-            let newChannel;
-            if (url.includes('youtube.com') || url.includes('youtu.be')) {
-                let embedUrl = url;
-                if (url.includes('watch?v=')) {
-                    const id = url.split('watch?v=')[1].split('&')[0];
-                    embedUrl = `https://www.youtube.com/embed/${id}?autoplay=1`;
-                }
-                newChannel = { name: "Saved YouTube Stream", cat: "Saved", type: "youtube", url: embedUrl };
-            } else {
-                newChannel = { name: "Saved Live Stream", cat: "Saved", type: "hls", url: url };
+            if (!inputVal) {
+                alert("براہ کرم کوئی لنک یا ویڈیو آئی ڈی درج کریں!");
+                return;
             }
 
-            channels.push(newChannel);
-            
-            // Save to localStorage
-            const currentSaved = JSON.parse(localStorage.getItem('rkd_saved_links') || '[]');
-            currentSaved.push(newChannel);
-            localStorage.setItem('rkd_saved_links', JSON.stringify(currentSaved));
+            if (inputVal.includes("youtube.com") || inputVal.includes("youtu.be")) {
+                const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+                const match = inputVal.match(regExp);
+                if (match && match[2].length === 11) {
+                    videoId = match[2];
+                }
+            }
 
-            filterChannels();
-            playChannel(newChannel, document.querySelector('.channels-list:last-child'));
-            document.getElementById('customUrlInput').value = '';
+            document.getElementById("videoPlayer").src = "https://www.youtube.com/embed/" + videoId + "?autoplay=1";
         }
-
-        function deleteSavedChannel(url) {
-            channels = channels.filter(c => c.url !== url);
-            let currentSaved = JSON.parse(localStorage.getItem('rkd_saved_links') || '[]');
-            currentSaved = currentSaved.filter(c => c.url !== url);
-            localStorage.setItem('rkd_saved_links', JSON.stringify(currentSaved));
-            filterChannels();
-        }
-
-        function setCategory(cat, btn) {
-            selectedCategory = cat;
-            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            filterChannels();
-        }
-
-        function filterChannels() {
-            const filtered = channels.filter(ch => {
-                if (selectedCategory === 'All') return true;
-                return ch.cat === selectedCategory;
-            });
-            renderChannels(filtered);
-        }
-
-        filterChannels();
-        if(channels.length > 0) playChannel(channels[0], document.querySelector('.channel-card'));
     </script>
+
 </body>
 </html>
