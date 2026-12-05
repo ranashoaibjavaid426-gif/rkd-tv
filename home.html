@@ -342,7 +342,7 @@
                 <input type="text" id="customUrlInput" placeholder="Paste any .m3u8 stream link or YouTube URL here...">
                 <button class="action-btn" onclick="playCustomLink()">Play Link</button>
             </div>
-            <input type="text" id="searchInput" placeholder="Search channel (e.g. Geo, Movies, Dramas, Sports)..." onkeyup="searchChannels()">
+            <input type="text" id="searchInput" placeholder="Search channel (e.g. Geo, Movies, Indian, Sports)..." onkeyup="searchChannels()">
             
             <div class="categories-bar" id="categoriesBar">
                 <button class="cat-btn active" onclick="filterCategory('All')">All Channels</button>
@@ -351,6 +351,7 @@
                 <button class="cat-btn" onclick="filterCategory('Entertainment')">Entertainment</button>
                 <button class="cat-btn" onclick="filterCategory('Movies')">Movies</button>
                 <button class="cat-btn" onclick="filterCategory('Dramas')">Dramas</button>
+                <button class="cat-btn" onclick="filterCategory('Indian')">Indian & Bollywood</button>
                 <button class="cat-btn" onclick="filterCategory('Islamic')">Islamic</button>
                 <button class="cat-btn" onclick="filterCategory('Kids')">Kids & Cartoons</button>
             </div>
@@ -373,12 +374,21 @@
             { name: "Makkah Live", category: "Islamic", code: "KSA", url: "https://www.youtube.com/embed/1kH3HhXJ0p0" },
             { name: "Madina Live", category: "Islamic", code: "MAD", url: "https://www.youtube.com/embed/NnL7l0v34b4" },
             
-            // Movies (Direct pre-loaded streams)
+            // Indian Movies & Bollywood
+            { name: "Bollywood Movies 24/7", category: "Indian", code: "BOL", url: "https://www.youtube.com/embed/86CYq3z13b8" },
+            { name: "Classic Indian Cinema", category: "Indian", code: "IND", url: "https://www.youtube.com/embed/5qap5aO4i9A" },
+            { name: "Desi Blockbusters", category: "Indian", code: "DBB", url: "https://www.youtube.com/embed/1La4QzGeaaQ" },
+
+            // Indian Dramas & Serials
+            { name: "Sony SET Dramas", category: "Indian", code: "SET", url: "https://www.youtube.com/embed/q604v_q2w70" },
+            { name: "Star Plus Serials", category: "Indian", code: "STR", url: "https://www.youtube.com/embed/6E5m_iF126g" },
+            { name: "Colors TV Shows", category: "Indian", code: "CLR", url: "https://www.youtube.com/embed/0B9H6wW8wZA" },
+
+            // Movies (General)
             { name: "24/7 Action Movies", category: "Movies", code: "ACT", url: "https://www.youtube.com/embed/86CYq3z13b8" },
-            { name: "Classic Cinema", category: "Movies", code: "CLS", url: "https://www.youtube.com/embed/5qap5aO4i9A" },
             { name: "Blockbuster Hits", category: "Movies", code: "MOV", url: "https://www.youtube.com/embed/1La4QzGeaaQ" },
 
-            // Dramas
+            // Dramas (Pakistani / General)
             { name: "Hum TV Dramas", category: "Dramas", code: "HUM", url: "https://www.youtube.com/embed/q604v_q2w70" },
             { name: "ARY Digital Drama", category: "Dramas", code: "ARY", url: "https://www.youtube.com/embed/6E5m_iF126g" },
             { name: "Har Pal Geo", category: "Dramas", code: "GEO", url: "https://www.youtube.com/embed/0B9H6wW8wZA" },
@@ -460,7 +470,6 @@
             let url = document.getElementById('customUrlInput').value.trim();
             if (!url) return;
 
-            // Convert standard YouTube URLs to embed format if needed
             if (url.includes('watch?v=')) {
                 url = url.replace('watch?v=', 'embed/');
             } else if (url.includes('youtu.be/')) {
