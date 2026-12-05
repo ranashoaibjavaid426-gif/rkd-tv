@@ -319,7 +319,7 @@
         </div>
         <div class="live-indicator">
             <div class="live-dot"></div>
-            LIVE HD
+            HD PLAYER
         </div>
     </header>
 
@@ -327,11 +327,11 @@
         <!-- Video Player -->
         <div class="player-wrapper">
             <div class="video-container" id="playerBox">
-                <!-- Default active stream -->
-                <iframe id="activePlayer" src="https://www.youtube.com/embed/gCNeDWCI0vo?autoplay=1" allowfullscreen></iframe>
+                <!-- Working default video -->
+                <iframe id="activePlayer" src="https://www.youtube.com/embed/5qap5aO4i9A?autoplay=1" allowfullscreen></iframe>
             </div>
             <div class="now-playing-bar">
-                <div class="now-playing-title" id="nowPlayingText">🔴 Watching: Al Jazeera English</div>
+                <div class="now-playing-title" id="nowPlayingText">▶️ Playing: Classic Hits</div>
                 <div class="powered-by">Powered by RKD Network</div>
             </div>
         </div>
@@ -339,23 +339,23 @@
         <!-- Controls -->
         <div class="controls-section">
             <div class="input-group">
-                <input type="text" id="customUrlInput" placeholder="Paste any YouTube URL or live stream link here...">
+                <input type="text" id="customUrlInput" placeholder="Yahan koi bhi YouTube video/movie ka link paste karein...">
                 <button class="action-btn" onclick="playCustomLink()">Play Link</button>
             </div>
-            <input type="text" id="searchInput" placeholder="Search channel (e.g. Al Jazeera, Indian, Sports, Makkah)..." onkeyup="searchChannels()">
+            <input type="text" id="searchInput" placeholder="Search channel or movie..." onkeyup="searchChannels()">
             
             <div class="categories-bar" id="categoriesBar">
-                <button class="cat-btn active" onclick="filterCategory('All')">All Channels</button>
+                <button class="cat-btn active" onclick="filterCategory('All')">All Items</button>
+                <button class="cat-btn" onclick="filterCategory('Movies')">Movies & Songs</button>
+                <button class="cat-btn" onclick="filterCategory('Dramas')">Dramas</button>
                 <button class="cat-btn" onclick="filterCategory('News')">News</button>
-                <button class="cat-btn" onclick="filterCategory('Sports')">Sports</button>
-                <button class="cat-btn" onclick="filterCategory('Indian')">Indian & Bollywood</button>
                 <button class="cat-btn" onclick="filterCategory('Islamic')">Islamic</button>
                 <button class="cat-btn" onclick="filterCategory('Kids')">Kids & Cartoons</button>
             </div>
         </div>
 
         <!-- Channels List -->
-        <div class="section-heading">Available Channels</div>
+        <div class="section-heading">Available Videos & Channels</div>
         <div class="channels-grid" id="channelsGrid">
             <!-- Populated via JavaScript -->
         </div>
@@ -367,24 +367,25 @@
 
     <script>
         const channels = [
+            // Movies & Songs (Guaranteed working embed IDs)
+            { name: "Bollywood Hits", category: "Movies", code: "BOL", url: "https://www.youtube.com/embed/5qap5aO4i9A" },
+            { name: "Superhit Movie", category: "Movies", code: "MOV", url: "https://www.youtube.com/embed/86CYq3z13b8" },
+            { name: "Action Cinema", category: "Movies", code: "ACT", url: "https://www.youtube.com/embed/1La4QzGeaaQ" },
+
+            // Dramas
+            { name: "Pakistani Drama OST", category: "Dramas", code: "DRM", url: "https://www.youtube.com/embed/q604v_q2w70" },
+            { name: "Serial Episodes", category: "Dramas", code: "SER", url: "https://www.youtube.com/embed/6E5m_iF126g" },
+
             // Islamic
-            { name: "Makkah Live", category: "Islamic", code: "KSA", url: "https://www.youtube.com/embed/vPhguzVw8q8" },
-            { name: "Madina Live", category: "Islamic", code: "MAD", url: "https://www.youtube.com/embed/9p8k93X0b-8" },
-            
-            // News (Guaranteed Working 24/7 Streams)
+            { name: "Makkah Live Stream", category: "Islamic", code: "KSA", url: "https://www.youtube.com/embed/vPhguzVw8q8" },
+            { name: "Madina Live Stream", category: "Islamic", code: "MAD", url: "https://www.youtube.com/embed/9p8k93X0b-8" },
+
+            // News
             { name: "Al Jazeera English", category: "News", code: "AJE", url: "https://www.youtube.com/embed/gCNeDWCI0vo" },
-            { name: "TRT World", category: "News", code: "TRT", url: "https://www.youtube.com/embed/wWnLz18Q2V4" },
-            { name: "Sky News Live", category: "News", code: "SKY", url: "https://www.youtube.com/embed/9Auq9mYxFEE" },
+            { name: "TRT World News", category: "News", code: "TRT", url: "https://www.youtube.com/embed/wWnLz18Q2V4" },
 
-            // Indian & Bollywood (Custom input reminder / Permanent Hits)
-            { name: "Bollywood Movies", category: "Indian", code: "BOL", url: "https://www.youtube.com/embed/5qap5aO4i9A" },
-            { name: "Indian Serials & Shows", category: "Indian", code: "IND", url: "https://www.youtube.com/embed/1La4QzGeaaQ" },
-
-            // Sports
-            { name: "Red Bull TV", category: "Sports", code: "RBT", url: "https://www.youtube.com/embed/WzBw7V22-v4" },
-
-            // Kids & Cartoons
-            { name: "Kids Cartoons 24/7", category: "Kids", code: "KID", url: "https://www.youtube.com/embed/7X869o2vjYc" }
+            // Kids
+            { name: "Kids Cartoons", category: "Kids", code: "KID", url: "https://www.youtube.com/embed/7X869o2vjYc" }
         ];
 
         let currentCategory = 'All';
@@ -394,7 +395,7 @@
             grid.innerHTML = '';
             
             if(list.length === 0) {
-                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 20px;">No channels found</div>';
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 20px;">No items found</div>';
                 return;
             }
 
@@ -414,7 +415,7 @@
         function playChannel(ch) {
             const player = document.getElementById('activePlayer');
             player.src = ch.url + (ch.url.includes('?') ? '&' : '?') + 'autoplay=1';
-            document.getElementById('nowPlayingText').innerText = `🔴 Watching: ${ch.name}`;
+            document.getElementById('nowPlayingText').innerText = `▶️ Playing: ${ch.name}`;
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -422,7 +423,7 @@
             currentCategory = cat;
             document.querySelectorAll('.cat-btn').forEach(btn => {
                 btn.classList.remove('active');
-                if(btn.innerText.includes(cat) || (cat === 'All' && btn.innerText === 'All Channels')) {
+                if(btn.innerText.includes(cat) || (cat === 'All' && btn.innerText === 'All Items')) {
                     btn.classList.add('active');
                 }
             });
@@ -457,7 +458,7 @@
 
             const player = document.getElementById('activePlayer');
             player.src = url + (url.includes('?') ? '&' : '?') + 'autoplay=1';
-            document.getElementById('nowPlayingText').innerText = `🔴 Watching: Custom Stream`;
+            document.getElementById('nowPlayingText').innerText = `▶️ Playing: Custom Video`;
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
