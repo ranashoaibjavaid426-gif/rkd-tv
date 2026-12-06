@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RKD TV - Live Streaming</title>
-    <!-- HLS.js Library -->
+    <!-- HLS.js Library for Auto Streaming -->
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <style>
         body {
@@ -13,7 +13,7 @@
             color: #ffffff;
             text-align: center;
             margin: 0;
-            padding: 20px;
+            padding: 15px;
         }
         h1 {
             color: #ff4757;
@@ -25,14 +25,14 @@
         }
         video {
             width: 100%;
-            max-height: 450px;
+            max-height: 400px;
             background: #000;
             border-radius: 8px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            margin-top: 15px;
+            margin-top: 10px;
         }
         .channels-list {
-            margin-top: 20px;
+            margin-top: 15px;
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
@@ -42,8 +42,8 @@
             background-color: #ff4757;
             color: white;
             border: none;
-            padding: 10px 20px;
-            font-size: 16px;
+            padding: 10px 18px;
+            font-size: 15px;
             border-radius: 5px;
             cursor: pointer;
             transition: 0.3s;
@@ -52,7 +52,7 @@
             background-color: #ff6b81;
         }
         #status {
-            margin-top: 10px;
+            margin-top: 8px;
             font-size: 14px;
             color: #ffa502;
         }
@@ -61,22 +61,17 @@
 <body>
 
     <div class="container">
-        <h1>RKD TV Live</h1>
-        <p id="status">Koi channel select karein...</p>
+        <h1>RKD TV LIVE HD</h1>
+        <p id="status">Channel load ho raha hai...</p>
 
-        <!-- HTML5 Video Player -->
+        <!-- Video Player -->
         <video id="rkd-player" controls autoplay playsinline></video>
 
-        <!-- Channels Buttons -->
+        <!-- Working M3U8 Channels Buttons -->
         <div class="channels-list">
-            <!-- Test Stream / Big Buck Bunny -->
-            <button onclick="playChannel('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', 'Test Stream (Mux)')">Test Stream</button>
-            
-            <!-- NASA TV HD Live -->
             <button onclick="playChannel('https://nasa-i.akamaihd.net/hls/live/511560/NASA-TV-HD/master.m3u8', 'NASA TV HD')">NASA TV</button>
-
-            <!-- Red Bull TV -->
             <button onclick="playChannel('https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8', 'Red Bull TV')">Red Bull TV</button>
+            <button onclick="playChannel('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', 'Test Stream')">Cartoons / Test</button>
         </div>
     </div>
 
@@ -86,70 +81,54 @@
         let hls = null;
 
         function playChannel(streamUrl, channelName) {
-            statusText.innerText = channelName + " load ho raha hai...";
+            statusText.innerText = channelName + " chal raha hai...";
 
-            // Agar pehle se koi stream chal rahi hai to use khatam karein
             if (hls) {
                 hls.destroy();
             }
 
             if (Hls.isSupported()) {
-                hls = new Hls({
-                    enableWorker: true,
-                    lowLatencyMode: true
-                });
+                hls = new Hls({ enableWorker: true, lowLatencyMode: true });
                 hls.loadSource(streamUrl);
                 hls.attachMedia(video);
                 
                 hls.on(Hls.Events.MANIFEST_PARSED, function () {
                     video.play().then(() => {
-                        statusText.innerText = "Live: " + channelName;
+                        statusText.innerText = "🔴 Watching: " + channelName;
                     }).catch(err => {
-                        statusText.innerText = "Video play karne ke liye play button dabayein.";
-                        console.log("Autoplay blocked:", err);
+                        statusText.innerText = "Play button dabayein.";
                     });
                 });
 
-                // Error Handling aur Recovery
                 hls.on(Hls.Events.ERROR, function (event, data) {
                     if (data.fatal) {
                         switch (data.type) {
                             case Hls.ErrorTypes.NETWORK_ERROR:
-                                statusText.innerText = "Network error, dobara koshish ki ja rahi hai...";
                                 hls.startLoad();
                                 break;
                             case Hls.ErrorTypes.MEDIA_ERROR:
-                                statusText.innerText = "Media error, theek kiya ja raha hai...";
                                 hls.recoverMediaError();
                                 break;
                             default:
-                                statusText.innerText = "Channel chal nahi saka (Link offline ho sakta hai).";
                                 hls.destroy();
                                 break;
                         }
                     }
                 });
             } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-                // Safari / iOS devices ke liye fallback
                 video.src = streamUrl;
                 video.addEventListener('loadedmetadata', function () {
                     video.play();
-                    statusText.innerText = "Live: " + channelName;
+                    statusText.innerText = "🔴 Watching: " + channelName;
                 });
-            } else {
-                statusText.innerText = "Aapka browser HLS streaming ko support nahi karta.";
             }
         }
 
-        // Jab page khule to pehla test stream khud ba khud load ho jaye
+        // App khulte hi pehla channel khud ba khud (Auto) chal jaye ga
         window.onload = function() {
-            playChannel('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', 'Test Stream (Mux)');
+            playChannel('https://nasa-i.akamaihd.net/hls/live/511560/NASA-TV-HD/master.m3u8', 'NASA TV HD');
         };
     </script>
 
 </body>
 </html>
-window.onload = function() {
-    // App khulte hi pehla channel khud ba khud chal paray ga
-    playChannel('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', 'Default Channel');
-};
