@@ -69,16 +69,9 @@
 
         <!-- Channels Buttons -->
         <div class="channels-list">
-            <!-- Geo News HD (Public M3U8 Stream) -->
             <button onclick="playChannel('https://jk3lz82elw79-hls-live.5centscdn.com/GEONEWS/3500ba09d0538297440ca620c9dd46bf.sdp/playlist.m3u8', 'Geo News HD')">Geo News HD</button>
-            
-            <!-- NASA TV HD -->
             <button onclick="playChannel('https://nasa-i.akamaihd.net/hls/live/511560/NASA-TV-HD/master.m3u8', 'NASA TV HD')">NASA TV</button>
-
-            <!-- Red Bull TV -->
             <button onclick="playChannel('https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8', 'Red Bull TV')">Red Bull TV</button>
-
-            <!-- Test Stream -->
             <button onclick="playChannel('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', 'Test Stream')">Test Stream</button>
         </div>
     </div>
@@ -133,7 +126,6 @@
             }
         }
 
-        // App khulte hi pehla channel khud ba khud (Auto) chal jaye ga
         window.onload = function() {
             playChannel('https://jk3lz82elw79-hls-live.5centscdn.com/GEONEWS/3500ba09d0538297440ca620c9dd46bf.sdp/playlist.m3u8', 'Geo News HD');
         };
