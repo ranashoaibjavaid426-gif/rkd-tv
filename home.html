@@ -467,6 +467,58 @@
 
         // Initial Render
         renderChannels(channels);
-    </script>
+    </script><script>
+  const video = document.getElementById('rkd-player');
+  let hls = null;
+
+  function playChannel(streamUrl) {
+    // نیا چینل چلانے سے پہلے پچھلی اسٹریمنگ بند کریں
+    if (hls) {
+      hls.destroy();
+    }
+
+    if (Hls.isSupported()) {
+      hls = new Hls({
+        enableWorker: true,
+        lowLatencyMode: true
+      });
+      hls.loadSource(streamUrl);
+      hls.attachMedia(video);
+      
+      hls.on(Hls.Events.MANIFEST_PARSED, function () {
+        video.play().catch(err => console.log("پلے بٹن دبائیں:", err));
+      });
+
+      // نیٹ ورک یا میڈیا ایرر آنے پر خودکار ریکوری
+      hls.on(Hls.Events.ERROR, function (event, data) {
+        if (data.fatal) {
+          switch (data.type) {
+            case Hls.ErrorTypes.NETWORK_ERROR:
+              console.warn("نیٹ ورک ایرر، دوبارہ کوشش کی جا رہی ہے...");
+              hls.startLoad();
+              break;
+            case Hls.ErrorTypes.MEDIA_ERROR:
+              console.warn("میڈیا ایرر، ٹھیک کیا جا رہا ہے...");
+              hls.recoverMediaError();
+              break;
+            default:
+              console.error("اسٹریمنگ لنک کام نہیں کر رہا۔");
+              hls.destroy();
+              break;
+          }
+        }
+      });
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      // iPhone اور Safari براؤزر کے لیے
+      video.src = streamUrl;
+      video.addEventListener('loadedmetadata', function () {
+        video.play();
+      });
+    }
+  }
+
+  // ٹیسٹنگ کے لیے ایک عارضی لائیو اسٹریمنگ لنک
+  playChannel('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8');
+</script>
 </body>
 </html>
