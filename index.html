@@ -65,11 +65,12 @@
         <button onclick="playCustom()">Play Link</button>
     </div>
 
-    <input type="text" class="search-bar" id="searchInput" onkeyup="filterChannels()" placeholder="Search channel (e.g. News, Sports, Makkah)...">
+    <input type="text" class="search-bar" id="searchInput" onkeyup="filterChannels()" placeholder="Search channel (e.g. Geo, Samaa, Sports, Makkah)...">
 
     <div class="categories">
         <button class="cat-btn active" onclick="filterCategory('ALL', this)">All Channels</button>
-        <button class="cat-btn" onclick="filterCategory('NEWS', this)">News</button>
+        <button class="cat-btn" onclick="filterCategory('PAKISTAN', this)">Pakistani News</button>
+        <button class="cat-btn" onclick="filterCategory('NEWS', this)">International News</button>
         <button class="cat-btn" onclick="filterCategory('SPORTS', this)">Sports</button>
         <button class="cat-btn" onclick="filterCategory('ISLAMIC', this)">Islamic</button>
         <button class="cat-btn" onclick="filterCategory('KIDS', this)">Kids & Cartoons</button>
@@ -81,8 +82,16 @@
 </div>
 
 <script>
-    // Sirf Working M3U8 Streams (No Blocked YouTube Links)
     const channels = [
+        // Pakistani News Channels
+        { code: "GEO", name: "Geo News", cat: "PAKISTAN", url: "https://jk3lz82elw79-hls-live.5centscdn.com/GEONEWS/3500ba09d0538297440ca620c9dd46bf.sdp/playlist.m3u8" },
+        { code: "SAMAA", name: "Samaa TV", cat: "PAKISTAN", url: "https://samaatv-live.ercdn.net/samaatv/samaatv.m3u8" },
+        { code: "DUNYA", name: "Dunya News", cat: "PAKISTAN", url: "https://imob.dunyanews.tv/livehd/ngrp:dunyalivehd_all/playlist.m3u8" },
+        { code: "92", name: "92 News HD", cat: "PAKISTAN", url: "https://92news.vdn.dstreamone.net/92newshd/92hd/playlist.m3u8" },
+        { code: "HUM", name: "Hum News", cat: "PAKISTAN", url: "https://humnews-live.ercdn.net/humnews/humnews.m3u8" },
+        { code: "PTV", name: "PTV News", cat: "PAKISTAN", url: "https://ptvnews-live.ercdn.net/ptvnews/ptvnews.m3u8" },
+
+        // International & Islamic Channels
         { code: "AJE", name: "Al Jazeera English", cat: "NEWS", url: "https://live-hls-web-aje.getaj.net/AJE/index.m3u8" },
         { code: "TRT", name: "TRT World", cat: "NEWS", url: "https://tv-trtworld.medya.trt.com.tr/master.m3u8" },
         { code: "SKY", name: "Sky News", cat: "NEWS", url: "https://linear417-gb-hls1-prd-ak.cdn.skycdp.com/100e/Content/HLS_001_1080_30/Live/channel(skynews)/index_1080-30.m3u8" },
@@ -167,10 +176,10 @@
         renderChannels();
     }
 
-    // Page load hotay hi Makkah Live Auto-Play ho ga
+    // Page load hotay hi Geo News Auto-Play ho ga
     window.onload = function () {
         renderChannels();
-        playStream(channels[6].url, channels[6].name);
+        playStream(channels[0].url, channels[0].name);
     };
 </script>
 
